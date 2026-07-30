@@ -1,0 +1,41 @@
+Brief implementation notes
+
+How the popup is triggered
+
+The script listens for plan selection clicks at the document level, using capture-phase
+listeners for both pointerdown and click. When the user selects one of the trigger
+plans, the script waits until the page has actually marked that option as selected,
+then it programmatically clicks the existing "Continue" button.
+
+That Continue click is what opens the popup. The script does not create or replace
+the popup itself; it reuses the site's native popup behavior and just changes the
+timing so it appears immediately after the relevant plan choice.
+
+How plan selection is handled
+
+Plan options are found by looking for labels with data-slot="radio-group-item".
+The selected state is read from the nested radio button's aria-checked value, so the
+script follows the current UI state rather than keeping a separate copy of the choice.
+
+Only two plan labels are treated as trigger plans:
+
+- Medication Only
+- Monthly Auto-Refill
+
+If the user clicks a plan that is already selected, nothing happens. If they click a
+different plan, the script checks whether the label text contains one of the trigger
+plan names. For matching plans, it polls briefly so React has time to finish updating
+the selected state before clicking Continue.
+
+Assumptions made during development
+
+I assumed the page already has a working popup tied to the normal Continue flow, and
+that the safest approach was to reuse that existing behavior instead of recreating it.
+
+I also assumed the plan cards will keep their current structure: a label with
+data-slot="radio-group-item", a nested button with role="radio", and a Continue button
+with data-slot="action" whose visible text is "Continue".
+
+The script includes a small debounce and a programmatic-click flag so its own Continue
+click does not get mistaken for a new user interaction. If the site changes its labels,
+button text, or data-slot attributes later, those selectors may need to be updated.
